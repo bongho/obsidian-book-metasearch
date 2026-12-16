@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-16
+
 ### Added
 
 - **"Find where to read this book" command.** From a book note, it opens a
@@ -18,7 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The README no longer says storing YES24 data is fine.** YES24's FAQ allows
   only temporary caching of product information, so the README now states that
   and how to turn the auto-filled sections off. Behaviour is unchanged.
-
 - **The same book from several providers is now one search result.** Hits are
   merged by ISBN13, or by title, first author and publisher when the ISBNs
   differ or one is missing, and the row names every provider that had it.
@@ -531,7 +532,8 @@ dedupe + Reading Log), M2 (citation insert), M3 (Aladin used-price), and M4
   `obsidian-book-search-plugin` config and guides users through Aladin
   setup.
 
-[Unreleased]: https://github.com/bongho/obsidian-book-metasearch/compare/1.6.1...HEAD
+[Unreleased]: https://github.com/bongho/obsidian-book-metasearch/compare/1.7.0...HEAD
+[1.7.0]: https://github.com/bongho/obsidian-book-metasearch/compare/1.6.1...1.7.0
 [1.6.1]: https://github.com/bongho/obsidian-book-metasearch/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/bongho/obsidian-book-metasearch/compare/1.5.1...1.6.0
 [1.5.1]: https://github.com/bongho/obsidian-book-metasearch/compare/1.5.0...1.5.1
