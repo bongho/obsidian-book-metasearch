@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **"Find where to read this book" command.** From a book note, it opens a
+  title search on CremaClub or on 웹러브 북스, which searches Millie, CremaClub,
+  Ridi and other subscription services together.
+
+### Changed
+
+- **The README no longer says storing YES24 data is fine.** YES24's FAQ allows
+  only temporary caching of product information, so the README now states that
+  and how to turn the auto-filled sections off. Behaviour is unchanged.
+
+- **The same book from several providers is now one search result.** Hits are
+  merged by ISBN13, or by title, first author and publisher when the ISBNs
+  differ or one is missing, and the row names every provider that had it.
+  Volumes, marked editions and reissues from another year stay separate.
+- **New installs search all providers at once.** The default strategy is now
+  `fanout`, since `sequential` stops at the first provider with results and
+  leaves nothing to merge. A saved setting is left as it is.
+
 ## [1.6.1] - 2026-11-10
 
 ### Fixed

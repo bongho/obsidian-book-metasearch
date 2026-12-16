@@ -3,6 +3,7 @@ import { App, Notice, SuggestModal } from 'obsidian';
 import type { Book, SearchOptions } from '../apis/base';
 import type { ProviderRegistry, ProviderResult } from '../apis/registry';
 import type { BookMetasearchSettings } from '../settings';
+import { mergeBooks, type MergedBook } from '../util/merge-books';
 
 export type BookPickHandler = (book: Book) => void | Promise<void>;
 
@@ -13,8 +14,8 @@ export type BookPickHandler = (book: Book) => void | Promise<void>;
  * S2: honors `settings.searchStrategy` ('sequential' vs 'fanout') and
  * `settings.showCoverInSearch` for thumbnails.
  */
-export class BookSearchModal extends SuggestModal<Book> {
-	private readonly cache = new Map<string, Book[]>();
+export class BookSearchModal extends SuggestModal<MergedBook> {
+	private readonly cache = new Map<string, MergedBook[]>();
 	private pendingTimer: number | null = null;
 	private inflightQuery = '';
 
@@ -42,7 +43,7 @@ export class BookSearchModal extends SuggestModal<Book> {
 		}
 	}
 
-	async getSuggestions(query: string): Promise<Book[]> {
+	async getSuggestions(query: string): Promise<MergedBook[]> {
 		const trimmed = query.trim();
 		if (trimmed.length < 2) return [];
 
@@ -67,7 +68,7 @@ export class BookSearchModal extends SuggestModal<Book> {
 							opts,
 							this.settings.priorityOrder,
 						);
-			const books = dedupeByIsbn(results.flatMap((r) => r.books));
+			const books = mergeBooks(results.flatMap((r) => r.books));
 			// Both strategies catch each provider's failure so one dead provider
 			// cannot sink the search. The cost is that a search failing everywhere
 			// looks exactly like a book nobody stocks.
@@ -82,7 +83,7 @@ export class BookSearchModal extends SuggestModal<Book> {
 		}
 	}
 
-	renderSuggestion(book: Book, el: HTMLElement): void {
+	renderSuggestion({ book, providerIds }: MergedBook, el: HTMLElement): void {
 		el.addClass('bm-suggestion');
 
 		if (this.settings.showCoverInSearch && book.coverUrl) {
@@ -109,8 +110,9 @@ export class BookSearchModal extends SuggestModal<Book> {
 		// FAQ makes a condition of use — "yes24" reads as a slug, "YES24" is
 		// the brand. Falls back to the id if a provider somehow isn't
 		// registered, so the source is never blank.
-		const source =
-			this.registry.get(book.provider)?.displayName ?? book.provider;
+		const source = providerIds
+			.map((id) => this.registry.get(id)?.displayName ?? id)
+			.join(', ');
 		const parts = [
 			book.authors.join(', '),
 			book.publisher,
@@ -124,7 +126,7 @@ export class BookSearchModal extends SuggestModal<Book> {
 		}
 	}
 
-	onChooseSuggestion(book: Book): void {
+	onChooseSuggestion({ book }: MergedBook): void {
 		void (async () => {
 			try {
 				await this.onPick(book);
@@ -157,12 +159,6 @@ export class BookSearchModal extends SuggestModal<Book> {
 }
 
 /**
- * Fanout results often contain the same edition from multiple providers.
- * Prefer ISBN13 as the identity key; fall back to `<title>|<first author>`
- * when ISBN is missing. First occurrence wins — priorityOrder governs which
- * provider surfaces first.
- */
-/**
  * Says which providers failed, but only once a fanout search has nothing to
  * show. A partial failure still produced results, so naming it there would be
  * noise over a list the user can already read.
@@ -176,16 +172,4 @@ function reportFailures(results: readonly ProviderResult[]): void {
 	}
 	const names = failed.map((r) => r.providerId).join(', ');
 	new Notice(`검색 실패 (${names}): ${first.error ?? ''}`);
-}
-
-function dedupeByIsbn(books: readonly Book[]): Book[] {
-	const seen = new Set<string>();
-	const out: Book[] = [];
-	for (const b of books) {
-		const key = b.isbn13 || `${b.title.toLowerCase()}|${(b.authors[0] ?? '').toLowerCase()}`;
-		if (seen.has(key)) continue;
-		seen.add(key);
-		out.push(b);
-	}
-	return out;
 }
