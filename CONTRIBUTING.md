@@ -116,6 +116,15 @@ failure to justify it. Versions observed installing
 the binding correctly: 10.8.2 (linux-x64, CI), 10.9.4 (darwin-arm64, local),
 11.17.0 (linux-x64, CI). Only 10.8.1 has been observed failing.
 
+**`.npmrc` sets `legacy-peer-deps=true` because `npm ci` otherwise breaks on
+every eslint release.** `eslint-plugin-obsidianmd@0.6.0` bundles plugins whose
+peer range stops at eslint 9, while this repo is on 10. With strict peers, npm
+ignored the locked eslint and asked for the newest one, so an unchanged lockfile
+passed on 2026-12-10 and failed once eslint 10.17.0 came out on 2026-12-11. The
+cost is that npm no longer rejects an incompatible peer at install time, so rely
+on `npm run verify`. Remove the line once the plugin's bundled peers accept
+eslint 10 and `npm ci` passes without it.
+
 **Dependabot groups are resolved by specificity, not by declaration order.**
 A group keyed on `dependency-type` outranks one keyed on `patterns`, so listing
 a narrow `patterns` group first does not keep its packages out of a broader
