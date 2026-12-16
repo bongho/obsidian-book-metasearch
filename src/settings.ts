@@ -159,7 +159,7 @@ export const DEFAULT_SETTINGS: BookMetasearchSettings = {
 	kakaoSecretId: '',
 	googleBooksSecretId: '',
 	priorityOrder: ['yes24', 'kakao', 'google', 'openlibrary'],
-	searchStrategy: 'sequential',
+	searchStrategy: 'fanout',
 	notesFolder: '85. References (Book Search)',
 	coverFolder: '80. References/Assets/Images',
 	templateFile: '',

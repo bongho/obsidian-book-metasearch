@@ -19,8 +19,9 @@ From the community plugin directory:
 
 ### Core (v1.0)
 - **4-provider metasearch**: YES24 (Korean primary) · Kakao (Korean recall) · Google Books (foreign primary) · Open Library (foreign covers/ISBN)
-- **Two strategies**: Sequential fallback (default) or parallel Fanout with ISBN13 dedupe
+- **Two strategies**: parallel Fanout that merges the same book into one row and lists every source (default), or Sequential fallback
 - **Commands**: Search books · Search by ISBN · Search based on current note · Update book info · Migration helper
+- **Find where to read this book**: opens a search for the current book note on CremaClub, or on [웹러브 북스](https://ebook.okbari.net/), which covers Millie, CremaClub, Ridi and other subscriptions at once. It only opens the page; the plugin does not check availability itself
 - **Template file** support with `{{variable}}` substitution (including `{{credit}}` and `{{tableOfContents}}`; a required source credit is appended automatically if the template omits it) — Templater `<% %>` blocks are preserved for post-creation execution
 - **Frontmatter customization**: `useDefaultFrontmatter` toggle · key case (`as-is` / `camelCase` / `snake_case` / `kebab-case`) · additional YAML fragment with `{{variable}}` substitution
 - **Cover image download** to a configurable folder
@@ -71,7 +72,7 @@ The one feature with no replacement is the **used-book price check** — no Kore
 
 The Aladin OpenAPI general-tier terms don't strictly mandate a credit link, but keeping the "Book DB by Aladin" footer in generated notes is the polite (and forward-compatible if you ever upgrade to the premium tier). Leave the credit toggle on unless you have a specific reason. That toggle governs Aladin only.
 
-Storing what you look up is fine — the same FAQ allows caching 「서비스 제공에 필요한 범위 내에서」, which is what a book note is. What it does not allow is harvesting the catalogue into a database of your own, or redistributing the data. Keep that in mind before scripting bulk imports.
+**YES24 limits what may be stored.** The same FAQ says identifiers (such as the ISBN) and what you write yourself may be kept, while product information and images from the API may only be cached temporarily, including for books a user added to their own library. By default this plugin writes the YES24 description and table of contents into your note, where they stay. The FAQ does not address personal notes specifically, so decide for yourself whether to keep them. To leave them out, turn off description and table of contents auto-fill in the settings; the description toggle applies to every provider. Harvesting the catalogue into a database of your own, or redistributing the data, is not allowed either way.
 
 ## Development
 

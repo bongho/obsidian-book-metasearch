@@ -22,6 +22,7 @@ import {
 	planSecretMigration,
 } from './settings';
 import type { LegacySecretField } from './settings';
+import { AvailabilityModal } from './ui/availability-modal';
 import { DuplicateModal } from './ui/duplicate-modal';
 import type { DuplicateAction } from './ui/duplicate-modal';
 import { IsbnInputModal } from './ui/isbn-input-modal';
@@ -126,6 +127,19 @@ export default class BookMetasearchPlugin extends Plugin {
 			name: 'Insert book citation at cursor',
 			editorCallback: (editor: Editor) => {
 				this.openCitationModal(editor);
+			},
+		});
+
+		this.addCommand({
+			id: 'find-where-to-read',
+			name: 'Find where to read this book',
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || !this.isBookNote(file)) return false;
+				if (!checking) {
+					new AvailabilityModal(this.app, this.extractQueryFromNote(file)).open();
+				}
+				return true;
 			},
 		});
 
